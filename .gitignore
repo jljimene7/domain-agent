@@ -1,0 +1,14 @@
+# Python
+venv/
+__pycache__/
+
+# Database
+database.db
+
+# Environment variables
+.env
+.env.local
+
+# texts
+info.txt
+list_of_questions/

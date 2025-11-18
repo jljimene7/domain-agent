@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Domain Agent</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        select, button { font-size: 1.1em; padding: 5px; }
+        ul { list-style-type: square; }
+        .links {
+            background: #f0f0f0;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+        .links h3 {
+            margin-top: 0;
+        }
+        .links a {
+            display: block;
+            margin: 10px 0;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .links a:hover {
+            text-decoration: underline;
+        }
+        .links p {
+            margin: 5px 0 15px 20px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Select an Industry</h1>
+    <select id="industry-select">
+        <option value="Hospitals">Hospitals</option>
+        <option value ="Manufacturing">Manufacturing</option>
+        <option value="Retail">Retail</option>
+    </select>
+    <button onclick="fetchQuestions()">Get Questions</button>
+    <hr>    
+    <h2 id="discovery-title">Discovery Questions:</h2>
+    <ul id="questions-list"></ul>
+
+    <div class="links">
+        <h3>Other Tools</h3>
+        
+        <a href="/ai-questions.html">AI Question Generator</a>
+        <p>Type any industry and AI generates 7 custom supply chain questions instantly.</p>
+        
+        <a href="/admin.html">Add Questions Manually</a>
+        <p>Manually add your own set of questions for specific industries.</p>
+    </div>
+
+    <script src="javascript.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Industry Questions Generator</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px;
+            max-width: 700px;
+            background: #f5f7fa;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        h2 {
+            color: #34495e;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e1e8ed;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input, button { 
+            font-size: 1em; 
+            padding: 10px; 
+            margin: 5px 0;
+        }
+        input {
+            width: 300px;
+            border: 2px solid #3498db;
+            border-radius: 4px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2980b9;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            padding: 10px 20px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #3498db;
+        }
+        .result.ai-match {
+            border-left-color: #f39c12;
+            background: #fef9e7;
+        }
+        .result.error {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        .badge {
+            background: #f39c12;
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.85em;
+            margin-left: 8px;
+            border-radius: 3px;
+        }
+        ul {
+            line-height: 1.6;
+            color: #34495e;
+        }
+        .examples {
+            background: #ecf0f1;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+        }
+        .examples h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .test-btn {
+            background: #16a085;
+            margin: 5px 5px 5px 0;
+            font-size: 0.95em;
+        }
+        .test-btn:hover {
+            background: #1abc9c;
+        }
+    </style>
+</head>
+<body>
+    <h1>Industry Questions Generator</h1>
+    
+    <div class="section">
+        <h2>What This Does</h2>
+        <p>This tool uses <strong>Ollama AI (Llama 3)</strong> to generate fresh supply chain questions for any industry you search.</p>
+        <ul>
+            <li>AI generates exactly 7 custom questions focused on supply chain and logistics</li>
+            <li>Questions are tailored to the specific industry (inventory, procurement, distribution, etc.)</li>
+            <li>Fresh generation every time - no pre-saved templates</li>
+        </ul>
+        <p><strong>Example:</strong> Search for "Restaurants" - AI creates questions about food inventory, supplier management, delivery logistics, etc.</p>
+        
+        <h3>How to Test</h3>
+        <ol>
+            <li>Enter any industry name (Restaurants, E-commerce, Construction, etc.)</li>
+            <li>AI generates custom questions in 10-20 seconds</li>
+            <li>Try the same industry again to see different variations</li>
+        </ol>
+    </div>
+
+    <div class="examples">
+        <h3>Quick Tests</h3>
+        <button class="test-btn" onclick="testSearch('Restaurants')">Restaurants</button>
+        <button class="test-btn" onclick="testSearch('E-commerce')">E-commerce</button>
+        <button class="test-btn" onclick="testSearch('Construction')">Construction</button>
+        <button class="test-btn" onclick="testSearch('Automotive')">Automotive</button>
+        <button class="test-btn" onclick="testSearch('Pharmaceuticals')">Pharmaceuticals</button>
+    </div>
+
+    <div class="section">
+        <h2>Custom Search</h2>
+        <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Enter industry name"
+            onkeypress="if(event.key === 'Enter') searchIndustry()">
+        <br>
+        <button onclick="searchIndustry()">Search</button>
+        
+        <div id="search-result"></div>
+    </div>
+
+    <script>
+        async function searchIndustry() {
+            const input = document.getElementById('search-input');
+            const industry = input.value.trim();
+            
+            if (!industry) {
+                alert('Please enter an industry name');
+                return;
+            }
+
+            await testSearch(industry);
+        }
+
+        async function testSearch(industry) {
+            const resultDiv = document.getElementById('search-result');
+            resultDiv.innerHTML = '<p>Searching... (AI generation may take 10-20 seconds)</p>';
+
+            try {
+                const response = await fetch(`/api/search?industry=${encodeURIComponent(industry)}`);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>Not Found</h3>
+                        <p><strong>Searched for:</strong> ${industry}</p>
+                        <p>${errorData.detail}</p>
+                    `;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.generatedByAI) {
+                    resultDiv.className = 'result ai-match';
+                    resultDiv.innerHTML = `
+                        <h3>AI Generated <span class="badge">NEW</span></h3>
+                        <p><strong>Industry:</strong> ${data.industryKeyword}</p>
+                        <p><em>Llama 3 generated ${data.questions.length} custom supply chain questions.</em></p>
+                        <h4>Questions:</h4>
+                        <ul>
+                            ${data.questions.map(q => `<li>${q}</li>`).join('')}
+                        </ul>
+                    `;
+                } else if (data.similarTo) {
+                    resultDiv.className = 'result ai-match';
+                    resultDiv.innerHTML = `
+                        <h3>Similar Match <span class="badge">AI</span></h3>
+                        <p><strong>You searched for:</strong> ${data.similarTo}</p>
+                        <p><strong>Matched to:</strong> ${data.industryKeyword}</p>
+                        <h4>Questions for ${data.industryKeyword}:</h4>
+                        <ul>
+                            ${data.questions.map(q => `<li>${q}</li>`).join('')}
+                        </ul>
+                    `;
+                } else {
+                    resultDiv.className = 'result';
+                    resultDiv.innerHTML = `
+                        <h3>Exact Match</h3>
+                        <p><strong>Industry:</strong> ${data.industryKeyword}</p>
+                        <h4>Questions:</h4>
+                        <ul>
+                            ${data.questions.map(q => `<li>${q}</li>`).join('')}
+                        </ul>
+                    `;
+                }
+
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>Error</h3>
+                    <p>Could not connect to server. Make sure it's running.</p>
+                `;
+            }
+        }
+
+        window.onload = function() {
+            // Ready to generate questions for any industry
+        };
+    </script>
+</body>
+</html>

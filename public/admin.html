@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        input, textarea, button { font-size: 1.1em; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Add a New Industry</h1>
+    <form onsubmit="addIndustry(event)">
+      <input 
+        type="text" 
+        id="new-industry-keyword" 
+        placeholder="Industry Keyword (e.g., Manufacturing)" 
+        required 
+        size="40">
+      <br><br>
+      <textarea 
+        id="new-questions" 
+        placeholder="Enter one question per line..." 
+        required 
+        rows="5" 
+        cols="50"></textarea>
+      <br><br>
+      <button type="submit">Add Industry</button>
+    </form>
+
+    <script src="javascript.js"></script>
+</body>
+</html>
